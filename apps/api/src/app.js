@@ -8,6 +8,7 @@ import { analysisRoutes } from './modules/analysis/analysis.routes.js';
 import { opportunitiesRoutes } from './modules/opportunities/opportunities.routes.js';
 import { monitoringRoutes } from './modules/monitoring/monitoring.routes.js';
 import { registerOpenApiSchemas } from './openapi/schemas.js';
+import { createLoggerOptions } from './shared/redaction.js';
 
 export const OPENAPI_TAGS = [
   { name: 'Health', description: 'Saúde da API.' },
@@ -383,11 +384,16 @@ async function healthRoutes(app) {
  * @param {boolean} [options.docsEnabled=false] registra Swagger/OpenAPI e a UI
  *   somente quando explicitamente habilitado. O default seguro também mantém
  *   os testes e o bootstrap sem exposição acidental da documentação.
+ * @param {object} [options.logStream] destino alternativo do logger (testes).
+ *   Quando ausente, o logger grava no destino padrão do pino com as mesmas
+ *   regras de redação.
  * @returns {import('fastify').FastifyInstance}
  */
-export function buildApp({ docsEnabled = false } = {}) {
+export function buildApp({ docsEnabled = false, logStream } = {}) {
   const app = Fastify({
-    logger: true,
+    // A0: redação estrutural e textual de dados sensíveis em todos os logs
+    // (requisição, resposta, erro e objetos aninhados/arrays).
+    logger: createLoggerOptions({ stream: logStream }),
   });
 
   if (docsEnabled) {

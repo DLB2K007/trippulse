@@ -29,6 +29,7 @@ import { buildApp } from './app.js';
 import { loadEnv, SHUTDOWN_TIMEOUT_DEFAULT_MS } from './config/env.js';
 import { createMonitoringScheduler } from './modules/monitoring/scheduler.js';
 import { configureFlightProviders } from './integrations/flight-providers/index.js';
+import { sanitizeLogValue } from './shared/redaction.js';
 
 /**
  * Aguarda o idle do scheduler com prazo. `false` significa que o ciclo em voo
@@ -237,7 +238,7 @@ if (isMainModule) {
   startServer().catch((error) => {
     // Falha CATASTRÓFICA de bootstrap (ex.: fail-fast do loadEnv — D2):
     // loga no console (o app/logger pode nem existir) e sai com código 1.
-    console.error('bootstrap da API falhou:', error);
+    console.error('bootstrap da API falhou:', sanitizeLogValue(error));
     process.exit(1);
   });
 }

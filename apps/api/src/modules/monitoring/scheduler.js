@@ -30,6 +30,7 @@
 
 import { startMonitoringRun, MONITORING_RUN_TRIGGER } from './monitoring.service.js';
 import { HttpError } from '../../shared/errors.js';
+import { sanitizeSensitiveText } from '../../shared/redaction.js';
 
 const MIN_INTERVAL_MS = 60000; // 1 minuto (espelha env.js — barreira defensiva)
 const MAX_INTERVAL_MS = 86400000; // 24 horas
@@ -129,7 +130,11 @@ export function createMonitoringScheduler({ intervalMs, run = defaultScheduledRu
       } else {
         // Qualquer outro erro NÃO pode derrubar o agendador nem virar
         // unhandledRejection: registra e garante o reagendamento no finally.
-        logger.error(`ciclo agendado falhou: ${error instanceof Error ? error.message : error}`);
+        logger.error(
+          `ciclo agendado falhou: ${sanitizeSensitiveText(
+            error instanceof Error ? error.message : String(error)
+          )}`
+        );
       }
     } finally {
       // After-complete: reagenda SOMENTE se continuarmos ativos (stop() durante

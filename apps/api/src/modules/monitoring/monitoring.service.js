@@ -36,6 +36,7 @@ import { searchFlightsForTrip } from '../flights/flights.service.js';
 import { listTripOpportunities } from '../opportunities/opportunities.service.js';
 import { listTrips } from '../trips/trips.service.js';
 import { HttpError } from '../../shared/errors.js';
+import { sanitizeSensitiveText } from '../../shared/redaction.js';
 
 export const MONITORING_RUN_STATUS = Object.freeze({
   RUNNING: 'RUNNING',
@@ -240,6 +241,28 @@ export function validateMonitoringItems(items) {
   return items.map(validateMonitoringItem);
 }
 
+/**
+ * Sanitiza os itens ANTES da persistência no JSONB (A0).
+ *
+ * A forma do contrato é preservada (mesmas chaves e tipos validados por
+ * `validateMonitoringItem`); apenas os campos textuais (`error`, `detail`,
+ * `tripId`) passam pela redação textual. Assim, uma mensagem de erro de
+ * provedor que carregue token, chave, e-mail ou URL sensível nunca chega ao
+ * banco — e o monitoramento continua com todos os campos funcionais.
+ *
+ * @param {Array<object>} items itens produzidos pelo ciclo
+ * @returns {Array<object>} itens validados e sanitizados
+ */
+export function sanitizeMonitoringItemsForPersistence(items) {
+  return validateMonitoringItems(items).map((item) => {
+    const sanitized = {};
+    for (const [key, value] of Object.entries(item)) {
+      sanitized[key] = typeof value === 'string' ? sanitizeSensitiveText(value) : value;
+    }
+    return sanitized;
+  });
+}
+
 function toRunView(run) {
   return {
     runId: run.id,
@@ -432,7 +455,7 @@ export async function startMonitoringRun({
             status: MONITORING_RUN_STATUS.FAILED,
             finishedAt: new Date(),
             durationMs: Date.now() - startWall,
-            failureReason: messageOf(cycleError),
+            failureReason: sanitizeSensitiveText(messageOf(cycleError)),
           },
         });
       } catch {
@@ -440,6 +463,8 @@ export async function startMonitoringRun({
       }
       throw cycleError;
     }
+
+    const sanitizedItems = sanitizeMonitoringItemsForPersistence(report.items);
 
     const finalized = await prisma.monitoringRun.updateMany({
       where: { id: run.id, status: MONITORING_RUN_STATUS.RUNNING },
@@ -453,7 +478,7 @@ export async function startMonitoringRun({
         okCount: report.okCount,
         failedCount: report.failedCount,
         opportunityCount: report.opportunityCount,
-        items: report.items,
+        items: sanitizedItems,
       },
     });
 

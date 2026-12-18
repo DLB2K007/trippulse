@@ -368,9 +368,9 @@ O caso **Google LLC v. SerpApi LLC** é sobre Google Search/SearchGuard e DMCA, 
 | Controle | Estado | Observação |
 |---|---|---|
 | Chave só no backend | ✅ | closure do adaptador; `SERPAPI_API_KEY` não versionada |
-| Chave em logs/erros | 🟡 | erros do adaptador sanitizados; falta teste integrado de logs e redaction explícita |
+| Chave em logs/erros | 🟡 | erros do adaptador sanitizados; o A0 (18/12/2026) adiciona redação no logger e no JSONB com testes sintéticos; falta validação integrada com falha real do provedor |
 | `departure_token` | ✅ | usado só na 2ª requisição; removido por cópia dos raw offers; testes cobrem `outbound`, `return` e normalizado |
-| `booking_token` | 🟡 | nunca enviado pelo adaptador; **permanece em `raw.outbound`/`raw.return`** (fixado por teste); não é transportado para a oferta normalizada, resposta HTTP, histórico ou JSONB — ausência coberta por 8 testes **de fronteira** (`tests/booking-token*.test.js`, `81d5bb3`), sem busca `REAL` ponta a ponta; falta o teste integrado de logs/redaction |
+| `booking_token` | 🟡 | nunca enviado pelo adaptador; **permanece em `raw.outbound`/`raw.return`** (fixado por teste); não é transportado para a oferta normalizada, resposta HTTP, histórico ou JSONB — ausência coberta por 8 testes **de fronteira** (`tests/booking-token*.test.js`, `81d5bb3`), sem busca `REAL` ponta a ponta; o A0 (18/12/2026) cobre redação no logger e no JSONB com testes sintéticos; falta validação integrada com falha real do provedor |
 | Barreira `REAL` | ✅ | pré-provider, pós-normalização e persistência |
 | Timeout | 🟡 | 30 s por requisição; sem orçamento total do ciclo |
 | Retry/backoff | ❌ | falha aborta a viagem; sem retry/backoff/jitter |
@@ -405,7 +405,7 @@ Todos são **bloqueantes** até resolução explícita:
 - [ ] Viabilidade financeira demonstrada com plano, throughput e orçamento.
 - [ ] Autenticação/rate limit/multiusuário ou piloto com allowlist explícita.
 - [ ] Idempotência, retry/backoff, circuit breaker e limite de consumo implementados.
-- [ ] Logs com redaction, auditoria de falhas e teste integrado de vazamento.
+- [ ] Logs com redaction, auditoria de falhas e teste integrado de vazamento — o A0 (18/12/2026) cobre redação e testes sintéticos; auditoria independente e falha real do provedor continuam pendentes.
 - [ ] Kill switch em runtime e plano de desativação emergencial.
 - [ ] Testes de integração reais, CI e auditoria independente aprovada.
 

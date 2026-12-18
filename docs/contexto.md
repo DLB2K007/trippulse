@@ -189,7 +189,7 @@ Primeiro, analise os requisitos e apresente um plano de implementação. Depois,
 | 2 | CRUD de viagens e testes automatizados | ✅ Concluída |
 | 3 | Ofertas, histórico, análise, oportunidades e monitoramento | ✅ Concluída e publicada |
 | 4 | **OpenAPI 3.1 + Swagger UI** | ✅ Concluída, corrigida e publicada em `a68bf73`; CI #14 success |
-| 5 | Preparação para integração real (SerpApi/Google Flights: validação, preço, custos, jurídico e segurança) | 🟡 Planejamento concluído em 16/11/2026; `REAL` continua bloqueado; primeira melhoria técnica (testes de regressão do `booking_token`) publicada em `81d5bb3` |
+| 5 | Preparação para integração real (SerpApi/Google Flights: validação, preço, custos, jurídico e segurança) | 🟡 Planejamento concluído em 16/11/2026; `REAL` continua bloqueado; primeira melhoria técnica (testes de regressão do `booking_token`) publicada em `81d5bb3`; redação de dados sensíveis (A0) publicada em `d7b3d1d` (CI #18 success) |
 | 5.1 | Liberação do provider `REAL` (decisão explícita após todos os critérios da Fase 5) | ⛔ Bloqueada |
 | 6 | Publicação da API (empacotamento, ambiente, TLS, CORS, rate limit) | ⏳ Pendente |
 
@@ -234,7 +234,7 @@ O detalhamento operacional, riscos, decisões e a correção estão no **§14 de
 
 ### 12.1 Estado de referência
 
-- Código de referência: `main == origin/main == 81d5bb3e8a30e8e7559f60354863adcdef5a51c2` (testes de regressão do `booking_token`, publicados em 20/11/2026; CI #16 success). A Fase 4 está em `a68bf73` e o planejamento da Fase 5 em `9c2fe22`.
+- Código de referência: `main == origin/main == d7b3d1d27bc2bb445ae755229689def4c1e6c25d` (A0 — redação de dados sensíveis — publicado em 18/12/2026; CI #18 success). Antes dele: os testes de regressão do `booking_token` em `81d5bb3e8a30e8e7559f60354863adcdef5a51c2` (publicados em 20/11/2026; CI #16 success), a Fase 4 em `a68bf73` e o planejamento da Fase 5 em `9c2fe22`.
 - Fase 4 publicada; CI #14 (`43884861309`) concluída com `success`.
 - A cobertura do `booking_token` publicada em `81d5bb3` é de **fronteiras**, não ponta a ponta: adaptador/normalização com fixtures sintéticas e `fetch` injetado, endpoint HTTP com dados simulados (nenhuma oferta `REAL` exposta), `persistOfferSnapshot` com oferta sintética persistível e o fluxo real de monitoramento em PostgreSQL com provider sintético para o JSONB. Nenhuma busca SerpApi `REAL` foi executada (a barreira segue bloqueando) e a incompatibilidade `baggagePieces`/`refundable` do mapeador SerpApi permanece um bloqueador separado para persistir oferta normalizada por esse mapeador.
 - O adaptador `serpapi` existe e é testado apenas com `fetch` injetado e fixtures **sintéticas**.
